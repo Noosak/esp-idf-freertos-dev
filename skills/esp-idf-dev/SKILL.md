@@ -9,8 +9,8 @@ description: "Engineering workflow and MCP lookup guide for Espressif ESP-IDF fi
 
 Before guessing ESP-IDF driver headers, Kconfig names, or SoC register/memory constraints, verify against:
 
-1. **Official Espressif Docs MCP (`espressif_docs`)**: Query ESP-IDF Programming Guide, chip datasheets, Technical Reference Manuals (TRMs), and v5/v6 driver migration notes.
-2. **Upstream ESP-IDF source (`deepwiki` MCP -> `espressif/esp-idf`)**: Trace component implementations, Kconfig dependencies, and official examples.
+1. **Official Espressif Docs MCP (`espressif_docs`)**: Query ESP-IDF Programming Guide, chip datasheets, Technical Reference Manuals (TRMs), and v5/v6 driver migration notes. If unauthenticated, rate-limited, or offline, fall back immediately to item 2 + local `fw_context`/`serena` and `build/config/sdkconfig.h` without blocking or guessing registers.
+2. **Upstream ESP-IDF source (`deepwiki` MCP -> `espressif/esp-idf`)**: Primary zero-login fallback when `espressif_docs` is unavailable; trace component implementations, Kconfig dependencies, and official examples.
 3. **Build-accurate local symbols (`fw_context` / `serena` MCP)**: Use `build/compile_commands.json` to inspect active `#ifdef` branches, `CONFIG_*` values, and callers instead of raw grep.
 4. **Local build ground truth**:
    - Resolved Kconfig: `sdkconfig` and `build/config/sdkconfig.h`

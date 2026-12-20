@@ -42,3 +42,9 @@ Before guessing ESP-IDF driver headers, Kconfig names, or SoC register/memory co
 - **USB-UART control-line flush**: Some host USB-CDC/UART drivers only emit `SET_CONTROL_LINE_STATE` when both `RTS` and `DTR` are updated; re-apply `setDTR(port.dtr)` immediately after `setRTS(state)` when pulsing reset lines programmatically.
 - **Stuck ROM Download Mode on `USB-OTG` firmware**: When an ESP32-S3/C3/C6 app using `USB-OTG` (`GPIO19/20`) resets with `GPIO0` held low, ROM enumerates internal **`USB-Serial/JTAG` (`VID:PID = 303A:1001`)** instead of the application USB stack, and `esptool --after hard-reset` over `USB-Serial/JTAG` toggles virtual RTS rather than issuing an SoC system reset.
 - **Zero-flash diagnostic & recovery**: Connect read-only over `USB-Serial/JTAG` (`connect_mode='no-reset'`), read `GPIO_STRAP_REG` (`0x60004038`), live `GPIO_IN_REG` (`0x6000403C` bit 0 = `GPIO0`), and `RTC_CNTL_OPTION1_REG` (`0x6000812C` bit 0 = `FORCE_DOWNLOAD_BOOT`). If an external UART bridge's auto-download circuit clamps `GPIO0 = 0`, drive idle `(DTR=False, RTS=False)` (or `(True, True)`) on the UART bridge until `GPIO_IN_REG & 1 == 1`, clear `FORCE_DOWNLOAD_BOOT`, and trigger `watchdog_reset()` (`--after watchdog-reset`).
+
+## Boundary & Stop Conditions
+
+- **Out of boundary**: Generic ESP-IDF guidance cannot substitute for the project's pinned IDF major version headers, `sdkconfig`, or SoC TRM/errata revisions.
+- **Forbidden wrong defaults**: Never mix v4/v5/v6 driver APIs from memory, call flash-resident functions from `IRAM_ATTR` ISRs, use `ESP_ERROR_CHECK()` on recoverable runtime I/O, or claim `hard-reset` works on stuck `303A:1001` `USB-Serial/JTAG`.
+- **Fail-closed stop**: Emit `[BLOCKED_SPEC_UNANCHORED]` when exact `CONFIG_*`, IDF version, partition table, or crash backtrace is missing, and `[BLOCKED_MISSING_PREREQ]` when target flash/monitor access is absent.

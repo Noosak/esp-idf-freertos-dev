@@ -39,3 +39,9 @@ Applies to both **vanilla FreeRTOS** (Cortex-M, RISC-V, Xtensa) and **ESP-IDF SM
 - Use wrap-safe unsigned subtraction for timeouts and deadlines: `(TickType_t)(xTaskGetTickCount() - start_tick) >= timeout_ticks`, or `vTaskSetTimeOutState` / `xTaskCheckForTimeOut` for multi-step waits, and `vTaskDelayUntil` for drift-free periodic loops.
 - Keep **Software Timer (`xTimerCreate`)** callbacks short and strictly non-blocking — all timer callbacks share the single Timer Service (`Tmr Svc`) task, so blocking in one callback stalls every software timer in the system.
 - Account for `pdMS_TO_TICKS(ms)` rounding to `0` when `ms < portTICK_PERIOD_MS` (for example, `ms = 1` at `100 Hz` tick rate rounds to `0` ticks unless guarded!).
+
+## Boundary & Stop Conditions
+
+- **Out of boundary**: Does not cover bare-metal/Zephyr/POSIX kernel APIs or prove lock-free memory ordering without `protocol-model-checking` / `TSan`.
+- **Forbidden wrong defaults**: Never confuse vanilla FreeRTOS word-sized `usStackDepth` with ESP-IDF byte-sized stacks, call non-`FromISR` APIs inside ISRs, or assume `pdMS_TO_TICKS(ms) > 0` without checking `portTICK_PERIOD_MS`.
+- **Fail-closed stop**: Emit `[BLOCKED_SPEC_UNANCHORED]` when active FreeRTOS port (vanilla vs. SMP), tick rate, or `configMAX_SYSCALL_INTERRUPT_PRIORITY` is unconfirmed before editing ISR/stack code.

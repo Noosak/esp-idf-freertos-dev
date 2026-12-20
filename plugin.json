@@ -1,0 +1,8 @@
+{
+  "name": "esp-idf-freertos-dev",
+  "displayName": "ESP-IDF & FreeRTOS Dev",
+  "version": "1.0.0",
+  "description": "Official Espressif documentation MCP server and engineering skills for ESP-IDF (ESP32/S3/C3, IRAM/DMA, SMP dual-core, TinyUSB, Wi-Fi) and FreeRTOS (vanilla & SMP).",
+  "author": "Noosak",
+  "repository": "https://github.com/Noosak/esp-idf-freertos-dev"
+}

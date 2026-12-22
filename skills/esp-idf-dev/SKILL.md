@@ -40,8 +40,14 @@ Before guessing ESP-IDF driver headers, Kconfig names, or SoC register/memory co
 
 ### 5. Dual-USB (`UART Bridge` vs. `USB-Serial/JTAG` vs. `USB-OTG`) Strapping & Boot Recovery
 - **USB-UART control-line flush**: Some host USB-CDC/UART drivers only emit `SET_CONTROL_LINE_STATE` when both `RTS` and `DTR` are updated; re-apply `setDTR(port.dtr)` immediately after `setRTS(state)` when pulsing reset lines programmatically.
-- **Stuck ROM Download Mode on `USB-OTG` firmware**: When an ESP32-S3/C3/C6 app using `USB-OTG` (`GPIO19/20`) resets with `GPIO0` held low, ROM enumerates internal **`USB-Serial/JTAG` (`VID:PID = 303A:1001`)** instead of the application USB stack, and `esptool --after hard-reset` over `USB-Serial/JTAG` toggles virtual RTS rather than issuing an SoC system reset.
-- **Zero-flash diagnostic & recovery**: Connect read-only over `USB-Serial/JTAG` (`connect_mode='no-reset'`), read `GPIO_STRAP_REG` (`0x60004038`), live `GPIO_IN_REG` (`0x6000403C` bit 0 = `GPIO0`), and `RTC_CNTL_OPTION1_REG` (`0x6000812C` bit 0 = `FORCE_DOWNLOAD_BOOT`). If an external UART bridge's auto-download circuit clamps `GPIO0 = 0`, drive idle `(DTR=False, RTS=False)` (or `(True, True)`) on the UART bridge until `GPIO_IN_REG & 1 == 1`, clear `FORCE_DOWNLOAD_BOOT`, and trigger `watchdog_reset()` (`--after watchdog-reset`).
+- **Stuck ROM Download Mode on `USB-OTG` firmware**:
+  - When an ESP32-S3/C3/C6 app using `USB-OTG` (`GPIO19/20`) resets with `GPIO0` held low, ROM enumerates internal **`USB-Serial/JTAG` (`VID:PID = 303A:1001`)** instead of the application USB stack.
+  - `esptool --after hard-reset` over `USB-Serial/JTAG` toggles virtual RTS rather than issuing an SoC system reset.
+- **Zero-flash diagnostic & recovery**:
+  - Connect read-only over `USB-Serial/JTAG` (`connect_mode='no-reset'`) and read `GPIO_STRAP_REG` (`0x60004038`).
+  - Read live `GPIO_IN_REG` (`0x6000403C` bit 0 = `GPIO0`) and `RTC_CNTL_OPTION1_REG` (`0x6000812C` bit 0 = `FORCE_DOWNLOAD_BOOT`).
+  - If an external UART bridge's auto-download circuit clamps `GPIO0 = 0`, drive idle `(DTR=False, RTS=False)` (or `(True, True)`) on the UART bridge until `GPIO_IN_REG & 1 == 1`.
+  - Clear `FORCE_DOWNLOAD_BOOT` and trigger `watchdog_reset()` (`--after watchdog-reset`).
 
 ## Boundary & Stop Conditions
 

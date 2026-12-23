@@ -26,6 +26,7 @@ Before guessing ESP-IDF driver headers, Kconfig names, or SoC register/memory co
 
 ### 2. IRAM, DRAM, Flash Cache & DMA rules (critical on ESP32-S3/C3)
 - **Flash-cache disabled safety**: Any ISR registered with `ESP_INTR_FLAG_IRAM` (or code executing during flash/NVS writes) MUST reside in `IRAM_ATTR`, and all constant lookup tables/strings it touches MUST reside in `DRAM_ATTR`. Never call flash-resident functions (`printf`, `ESP_LOGI`, `malloc`, non-IRAM HAL/driver helpers) from an IRAM ISR.
+- **RMT RX during flash writes**: Enabling `CONFIG_RMT_RECV_FUNC_IN_IRAM=y` alone is insufficient during flash-cache disable; also enable `CONFIG_RMT_RX_ISR_CACHE_SAFE=y` (and enforce both with compile-time `#if` guards) so RMT interrupts are not deferred.
 - **DMA & cache alignment**: Allocate DMA descriptors and buffers with `heap_caps_malloc(..., MALLOC_CAP_DMA | MALLOC_CAP_INTERNAL)` (or `heap_caps_aligned_alloc` matching cache-line size + explicit `esp_cache_msync` when using PSRAM DMA). Never pass stack buffers or unaligned flash pointers directly to peripheral DMA engines.
 - **IRAM budget**: Check `idf.py size-components` after adding `IRAM_ATTR` or enabling IRAM-safe Wi-Fi/USB/FreeRTOS options so IRAM exhaustion is caught immediately.
 

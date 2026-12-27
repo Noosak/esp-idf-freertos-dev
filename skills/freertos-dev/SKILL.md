@@ -26,6 +26,8 @@ Applies to both **vanilla FreeRTOS** (Cortex-M, RISC-V, Xtensa) and **ESP-IDF SM
 - **Queues / RingBuffers / StreamBuffers**: Pass **slot indices or small fixed-size descriptors** rather than copying large buffers by value through a queue.
 - **Mutex vs Binary Semaphore**: Use **Mutex** (with priority inheritance) for mutual exclusion owned and released by the same task; use **Binary Semaphore / Task Notification** for event signaling across tasks/ISRs.
 - **Critical sections**: Keep `taskENTER_CRITICAL` (vanilla) / `portENTER_CRITICAL(&mux)` (ESP-IDF SMP) to microseconds. Never call any blocking RTOS API inside a critical section, and never hold a spinlock while touching flash/slow I/O.
+- **Minimal critical section for pools/slots**: When allocating or freeing slots in a shared pool, flip only the bitmap/index inside the critical section; perform `memset` or slow object initialization after exiting the critical section.
+- **Drain sync primitives on reset**: Before resetting or recycling a shared pool, ring, or channel, drain any leftover binary/counting semaphore tokens or task notification counts so the next consumer does not suffer a spurious wakeup.
 
 ### 3. Stack, heap, and cross-platform gotchas
 - **Stack unit trap**:
